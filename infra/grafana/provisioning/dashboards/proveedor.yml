@@ -1,0 +1,22 @@
+# ============================================================================
+#  Le dice a Grafana que cargue los dashboards que encuentre en la carpeta
+#  montada. El JSON del dashboard vive en el repositorio, asi que si alguien
+#  rompe un panel se recupera reiniciando el contenedor.
+#
+#  allowUiUpdates: true deja editar desde la interfaz para ajustar cosas en
+#  vivo. Los cambios NO se guardan en el archivo: para conservarlos hay que
+#  exportar el JSON (Dashboard settings -> JSON Model) y pisar el archivo.
+# ============================================================================
+apiVersion: 1
+
+providers:
+  - name: oximetro
+    orgId: 1
+    folder: Oximetro IoT
+    type: file
+    disableDeletion: false
+    allowUiUpdates: true
+    updateIntervalSeconds: 30
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

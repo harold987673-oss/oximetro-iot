@@ -1,0 +1,30 @@
+# ============================================================================
+#  Aprovisionamiento del datasource de Grafana.
+#
+#  Grafana lee este archivo al arrancar y crea el datasource solo. No hay que
+#  configurarlo a mano en la interfaz, y el token no queda escrito en ningun
+#  archivo del repositorio: sale de la variable de entorno que docker-compose
+#  le pasa desde .env.
+#
+#  Query Language tiene que ser Flux, no InfluxQL: todas las consultas del
+#  proyecto estan escritas en Flux, que es lo que usa InfluxDB 2.x y lo que
+#  vieron en la Clase 9.
+# ============================================================================
+apiVersion: 1
+
+datasources:
+  - name: InfluxDB-Oximetro
+    uid: influx-oximetro
+    type: influxdb
+    access: proxy
+    url: http://influxdb:8086      # nombre del servicio en la red de Docker
+    isDefault: true
+    editable: true
+    jsonData:
+      version: Flux
+      organization: ${INFLUX_ORG}
+      defaultBucket: ${INFLUX_BUCKET}
+      httpMode: POST
+      timeout: 30
+    secureJsonData:
+      token: ${INFLUX_TOKEN}

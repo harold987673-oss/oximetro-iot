@@ -1,0 +1,183 @@
+// ============================================================================
+//  config.h  --  Configuracion unica del prototipo
+//  Proyecto: Oximetro de pulso IoT  --  IoT USC 2026B
+//  Harold Montiel / Lucyana Rios
+//
+//  TODO LO QUE DEBES EDITAR ESTA EN ESTE ARCHIVO.
+//  No toques main.cpp para cambiar credenciales, pines ni umbrales.
+// ============================================================================
+#pragma once
+
+// ---------------------------------------------------------------------------
+// 1. IDENTIDAD DEL DISPOSITIVO
+// ---------------------------------------------------------------------------
+#define GRUPO              "grupo05"      // identificador oficial del grupo
+#define DISPOSITIVO        "oximetro01"
+
+// ---------------------------------------------------------------------------
+// 2. RED WiFi  (solo 2.4 GHz, WPA2-Personal; NO funciona con WPA2-Enterprise
+//    ni con portales cautivos. Usa el hotspot del celular en 2.4 GHz.)
+// ---------------------------------------------------------------------------
+#define WIFI_SSID          "PON_TU_SSID"
+#define WIFI_PASS          "PON_TU_CLAVE"
+
+// ---------------------------------------------------------------------------
+// 3. SEGURIDAD: este es el interruptor del demo "antes / despues"
+//
+//    USAR_TLS 0 -> broker publico, puerto 1883, sin cifrar, sin autenticar.
+//                  Es la version VULNERABLE que muestras primero.
+//    USAR_TLS 1 -> tu broker Mosquitto con TLS + usuario/clave + ACL.
+//                  Es la version PROTEGIDA que muestras despues.
+//
+//    Compila y graba las dos veces durante la sustentacion. Nada mas cambia.
+// ---------------------------------------------------------------------------
+#ifndef USAR_TLS
+#define USAR_TLS           0
+#endif
+
+#if USAR_TLS == 0
+  #define MQTT_BROKER      "broker.hivemq.com"
+  #define MQTT_PUERTO      1883
+  #define MQTT_USER        nullptr
+  #define MQTT_PASS        nullptr
+#else
+  // IP del PC donde corre el stack de infra/ (docker compose).
+  // Debe coincidir con el SAN del certificado generado por:
+  //   ./infra/levantar.sh --certificados <IP>
+  // NO pongas "localhost": desde el ESP32, localhost es el propio ESP32.
+  // Averiguala con  ip -4 addr  (Linux) / ipconfig (Windows).
+  #define MQTT_BROKER      "192.168.1.50"
+  #define MQTT_PUERTO      8883
+  #define MQTT_USER        "oximetro01"
+  #define MQTT_PASS        "LA_MISMA_DE_MQTT_PASS_DISPOSITIVO"
+#endif
+
+// ---------------------------------------------------------------------------
+// 4. PINES  (ESP32-C3 SuperMini)
+// ---------------------------------------------------------------------------
+#define PIN_PPG            3     // ADC1_CH3 <- salida acondicionada del LM324
+#define PIN_BUZZER         10    // buzzer (soldado por debajo de la placa)
+
+// ---- microSD por SPI -------------------------------------------------------
+// Son EXACTAMENTE los pines SPI por defecto del ESP32-C3 en Arduino
+// (pins_arduino.h: SCK=4, MISO=5, MOSI=6, SS=7), asi que SPI.begin() sin
+// argumentos tambien funcionaria. Se pasan explicitos para que el codigo diga
+// lo que hace y no dependa de un valor por defecto.
+#define USAR_SD            1
+#define PIN_SD_SCK         4
+#define PIN_SD_MISO        5
+#define PIN_SD_MOSI        6
+#define PIN_SD_CS          7
+#define SD_HZ              4000000  // 4 MHz. Subelo a 10000000 solo si la PCB
+                                    // tiene pistas cortas; en protoboard falla.
+#define SD_LINEAS_LOTE     10       // lineas acumuladas antes de escribir
+
+// ---- Sensor de temperatura DS18B20 (1-Wire) --------------------------------
+// NECESITA una resistencia de 4,7 kOhm entre DATA y 3V3. Sin ella el bus
+// queda flotando y el sensor lee -127 C (DEVICE_DISCONNECTED).
+#define USAR_TEMP          1
+#define PIN_TEMP           1        // GPIO1
+#define TEMP_BITS          11       // 11 bits = 0,125 C en 375 ms
+                                    // 12 bits serian 750 ms: demasiado
+#define PERIODO_TEMP_MS    5000
+
+// El LED azul integrado esta en GPIO8, que en esta PCB es SDA del OLED.
+// No se puede usar como indicador de latido: dejalo en 0.
+// Efecto secundario inofensivo: el LED parpadea con el trafico I2C, asi que
+// de hecho funciona como testigo de que la pantalla se esta refrescando.
+#define PIN_LED            8
+#define USAR_LED_INTEGRADO 0
+
+// Canal opcional para medir el nivel DC real del fotodetector.
+// Si tu cadena del LM324 esta acoplada en AC (condensador en serie), el ESP32
+// NO puede conocer el DC optico y el indice de perfusion no tiene sentido.
+// Solucion: lleva el DC (salida del primer buffer, antes del acople) a GPIO0.
+//   -1  -> deshabilitado: se publica pi_valida=false
+//    0  -> habilitado en GPIO0 (ADC1_CH0; GPIO1 esta ocupado por el DS18B20)
+// No uses GPIO2: es pin de strapping y puede estorbar el arranque.
+#define PIN_DC             -1
+
+// ---------------------------------------------------------------------------
+// 4b. PANTALLA OLED  (SSD1306 por I2C, conector U4 de la PCB)
+//
+//     Conector U4 (XH2.54-4P):  1=GND  2=3V3  3=SCL  4=SDA
+//
+//     ATENCION: en esta PCB el I2C quedo en GPIO8 y GPIO9, que son los dos
+//     pines de strapping del ESP32-C3:
+//       GPIO8 = LED integrado + strapping (tiene que estar ALTO al arrancar)
+//       GPIO9 = boton BOOT    + strapping (tiene que estar ALTO al arrancar)
+//     Funciona porque las resistencias de pull-up del modulo OLED mantienen
+//     ambas lineas altas en el arranque. Consecuencias practicas:
+//       - No pulses BOOT con el equipo midiendo: cortocircuita SCL a masa.
+//       - Si al grabar falla con "No serial data received", desconecta el
+//         OLED, graba, y vuelve a conectarlo.
+//       - Si alguna vez rehaces la PCB, pasa el I2C a GPIO5 y GPIO6: estan
+//         libres y no son pines de strapping.
+// ---------------------------------------------------------------------------
+#define USAR_OLED          1
+#define PIN_SDA            8
+#define PIN_SCL            9
+#define I2C_HZ             400000   // baja a 100000 si la pantalla parpadea
+#define OLED_DIR           0x3C     // 0x3D en algunos modulos
+#define OLED_ANCHO         128
+#define OLED_ALTO          64
+#define OLED_FPS           10       // refrescos por segundo de la onda
+
+// Invierte la senal si el pulso aparece hacia abajo en la pantalla.
+// La cadena del LM324 (inversor, buffer, inversor) deberia dar un pulso
+// hacia ARRIBA, pero dejalo a mano por si el montaje real sorprende.
+#define INVERTIR_SENAL     0
+
+// Buzzer: 1 si es ACTIVO (modulo de 3 patas, trae oscilador, solo on/off)
+//         0 si es PASIVO (necesita que el ESP32 le genere el tono por PWM)
+#define BUZZER_ACTIVO      0
+
+// Pitido corto en cada latido detectado. Util para la demostracion en vivo,
+// molesto para grabar video. Se puede apagar por MQTT en caliente.
+#define BEEP_POR_LATIDO    1
+
+// ---------------------------------------------------------------------------
+// 5. ADQUISICION Y PROCESAMIENTO
+// ---------------------------------------------------------------------------
+#define FS_HZ              100   // frecuencia de muestreo de la PPG
+#define SOBREMUESTREO      4     // lecturas del ADC promediadas por muestra
+
+#define FC_DC_HZ           0.20f // seguidor de linea base (pasa-bajas muy lento)
+#define FC_LP_HZ           4.0f  // pasa-bajas Butterworth 4to orden de la PPG
+#define TAU_ENVOLVENTE_S   2.0f  // constante de tiempo del detector de envolvente
+
+#define UMBRAL_PICO        0.60f // fraccion de la envolvente para disparar
+#define HISTERESIS_PICO    0.15f // fraccion de la envolvente de rearme
+#define REFRACTARIO_MS     300   // 300 ms -> tope de 200 lpm
+#define IBI_MIN_MS         300   // 200 lpm
+#define IBI_MAX_MS         2000  // 30 lpm
+
+// Calidad de senal / presencia del dedo
+#define AMP_MIN_MV         8.0f  // amplitud AC minima para dar el dedo por puesto
+#define MV_SATURACION_BAJA 120   // por debajo: el LM324 pega contra el riel
+#define MV_SATURACION_ALTA 2450  // por encima: el ADC del C3 ya no es lineal
+#define SQI_MINIMO         40    // por debajo no se publica BPM ni se evalua
+
+// ---------------------------------------------------------------------------
+// 6. DETECCION DE ANOMALIAS
+//    El metodo evaluado son R2 y R3 (van mas alla de un umbral fijo).
+//    R1 se conserva como regla clinica de referencia para comparar.
+// ---------------------------------------------------------------------------
+#define VENTANA_ANOM       60    // muestras de BPM (a 1 Hz = 60 s de historia)
+#define VENTANA_MINIMA     30    // no se evalua hasta tener esta historia
+#define Z_UMBRAL           3.0f  // R2: z-score robusto (mediana y MAD)
+#define EWMA_LAMBDA        0.20f // R3: suavizado de la carta EWMA
+#define EWMA_L             3.0f  // R3: ancho de los limites de control (L sigma)
+#define BPM_BRADI          50.0f // R1: referencia clinica
+#define BPM_TAQUI          120.0f
+#define CONSECUTIVAS_ALARMA 3    // evaluaciones seguidas para ENCENDER
+#define CONSECUTIVAS_LIMPIAS 3   // evaluaciones seguidas para APAGAR (histeresis)
+
+// ---------------------------------------------------------------------------
+// 7. PERIODOS Y BUFFER
+// ---------------------------------------------------------------------------
+#define PERIODO_TELEMETRIA_MS 1000
+#define PERIODO_REINTENTO_MS  5000
+#define FS_ONDA_HZ            25    // la onda PPG se diezma 100 -> 25 Hz
+#define BUFFER_OFFLINE        120   // registros guardados si se cae la red
+#define PUBLICAR_ONDA         1     // 0 para ahorrar ancho de banda y cuota

@@ -1,0 +1,33 @@
+// ============================================================================
+//  certs.h  --  Certificado de la Autoridad Certificadora (CA) del broker
+//
+//  Este archivo SOLO se usa cuando config.h tiene USAR_TLS 1.
+//
+//  COMO LLENARLO:
+//    1. Corre infra/levantar.sh --certificados <IP> (genera infra/mosquitto/certs/ca.crt)
+//    2. Abre infra/mosquitto/certs/ca.crt con un editor de texto
+//    3. Pega su contenido completo abajo, linea por linea, entre R"EOF( y )EOF"
+//       Incluye las lineas BEGIN y END.
+//
+//  POR QUE ESTE CERTIFICADO Y NO setInsecure():
+//  setCACert() hace que el ESP32 verifique que el broker al que se conecta es
+//  de verdad el tuyo. setInsecure() cifra el trafico pero acepta a cualquiera
+//  que diga ser el broker, asi que no protege contra un intermediario: un
+//  atacante en la misma red se pone en medio, presenta su propio certificado y
+//  lee y modifica todo. Para la rubrica de seguridad eso NO cuenta como
+//  mitigacion valida. Usa siempre setCACert().
+//
+//  Si el handshake falla con estado -2, revisa en este orden:
+//    a) la hora del ESP32 (el log debe mostrar "NTP: OK"): un certificado no
+//       se puede validar sin saber la fecha
+//    b) que MQTT_BROKER en config.h sea exactamente la IP del SAN del
+//       certificado (no el nombre del PC, no otra IP de la misma maquina)
+//    c) que el firewall del PC permita el puerto 8883 entrante
+// ============================================================================
+#pragma once
+
+static const char CA_CERT[] PROGMEM = R"EOF(
+-----BEGIN CERTIFICATE-----
+PEGA_AQUI_EL_CONTENIDO_DE_broker/certs/ca.crt
+-----END CERTIFICATE-----
+)EOF";

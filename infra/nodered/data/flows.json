@@ -1,0 +1,851 @@
+﻿[
+    {
+        "id":  "ox0001",
+        "type":  "tab",
+        "label":  "Oximetro",
+        "disabled":  false,
+        "info":  "PUENTE MQTT -\u003e InfluxDB + onda PPG en vivo + control del buzzer.\n\nLos hostnames \u0027mosquitto\u0027 e \u0027influxdb\u0027 son los nombres de servicio de\ndocker-compose: dentro de la red de Docker se resuelven solos. NO uses\nlocalhost aqui: desde el contenedor de Node-RED, localhost es el propio\ncontenedor.\n\nUNICO PASO MANUAL: abre el nodo \u0027InfluxDB local\u0027 y pega el token que esta\nen infra/.env (variable INFLUX_TOKEN). Se deja en blanco a proposito para\nque el token nunca quede escrito en el repositorio.\n\nLos paneles calificados van en Grafana (http://localhost:3000)."
+    },
+    {
+        "id":  "ox0011",
+        "type":  "tls-config",
+        "name":  "CA Mosquitto",
+        "cert":  "",
+        "key":  "",
+        "ca":  "/certs/ca.crt",
+        "certname":  "",
+        "keyname":  "",
+        "caname":  "ca.crt",
+        "servername":  "mosquitto",
+        "verifyservercert":  true,
+        "alpnprotocol":  ""
+    },
+    {
+        "id":  "ox0012",
+        "type":  "ui-base",
+        "name":  "Oximetro",
+        "path":  "/dashboard"
+    },
+    {
+        "id":  "ox0014",
+        "type":  "ui-theme",
+        "name":  "Clinico",
+        "colors":  {
+                       "surface":  "#ffffff",
+                       "primary":  "#b3131b",
+                       "bgPage":  "#f3f3f3",
+                       "groupBg":  "#ffffff",
+                       "groupOutline":  "#d6d6d6"
+                   },
+        "sizes":  {
+                      "pagePadding":  "12px",
+                      "groupGap":  "12px",
+                      "groupBorderRadius":  "6px",
+                      "widgetGap":  "12px"
+                  }
+    },
+    {
+        "id":  "ox0013",
+        "type":  "ui-page",
+        "name":  "Monitor",
+        "ui":  "ox0012",
+        "path":  "/monitor",
+        "layout":  "grid",
+        "theme":  "ox0014",
+        "order":  1,
+        "className":  "",
+        "visible":  true,
+        "disabled":  false
+    },
+    {
+        "id":  "ox0015",
+        "type":  "ui-group",
+        "name":  "Signos vitales",
+        "page":  "ox0013",
+        "width":  "6",
+        "height":  "1",
+        "order":  1,
+        "showTitle":  true,
+        "className":  "",
+        "visible":  true,
+        "disabled":  false
+    },
+    {
+        "id":  "ox0016",
+        "type":  "ui-group",
+        "name":  "Onda PPG en vivo",
+        "page":  "ox0013",
+        "width":  "6",
+        "height":  "1",
+        "order":  2,
+        "showTitle":  true,
+        "className":  "",
+        "visible":  true,
+        "disabled":  false
+    },
+    {
+        "id":  "ox0017",
+        "type":  "ui-group",
+        "name":  "Estado y control",
+        "page":  "ox0013",
+        "width":  "12",
+        "height":  "1",
+        "order":  3,
+        "showTitle":  true,
+        "className":  "",
+        "visible":  true,
+        "disabled":  false
+    },
+    {
+        "id":  "3227d96adc840b70",
+        "type":  "influxdb",
+        "hostname":  "influxdb",
+        "port":  8086,
+        "protocol":  "http",
+        "database":  "database",
+        "name":  "InfluxDB local",
+        "usetls":  false,
+        "tls":  "",
+        "influxdbVersion":  "2.0",
+        "url":  "http://influxdb:8086",
+        "timeout":  10,
+        "rejectUnauthorized":  false
+    },
+    {
+        "id":  "ox0010",
+        "type":  "mqtt-broker",
+        "name":  "Mosquitto del stack",
+        "broker":  "mosquitto",
+        "port":  "${MQTT_PORT}",
+        "tls":  "ox0011",
+        "clientid":  "node-red-oximetro",
+        "autoConnect":  true,
+        "usetls":  false,
+        "protocolVersion":  "4",
+        "keepalive":  "30",
+        "cleansession":  true,
+        "autoUnsubscribe":  true,
+        "birthTopic":  "",
+        "birthQos":  "0",
+        "birthPayload":  "",
+        "birthMsg":  {
+
+                     },
+        "closeTopic":  "",
+        "closeQos":  "0",
+        "closePayload":  "",
+        "closeMsg":  {
+
+                     },
+        "willTopic":  "",
+        "willQos":  "0",
+        "willPayload":  "",
+        "willMsg":  {
+
+                    },
+        "userProps":  "",
+        "sessionExpiry":  ""
+    },
+    {
+        "id":  "ox0020",
+        "type":  "mqtt in",
+        "z":  "ox0001",
+        "name":  "telemetria",
+        "topic":  "usc/iot/proyecto/grupo05/esp32/oximetro01/telemetria",
+        "qos":  "0",
+        "datatype":  "json",
+        "broker":  "ox0010",
+        "nl":  false,
+        "rap":  true,
+        "rh":  0,
+        "inputs":  0,
+        "x":  130,
+        "y":  100,
+        "wires":  [
+                      [
+                          "ox0021",
+                          "ox0030",
+                          "ox0031",
+                          "ox0032",
+                          "ox0033",
+                          "ox0034",
+                          "ox0090"
+                      ]
+                  ]
+    },
+    {
+        "id":  "ox0021",
+        "type":  "function",
+        "z":  "ox0001",
+        "name":  "validar y preparar Influx",
+        "func":  "// ---------------------------------------------------------------------------\n// Puente MQTT -\u003e InfluxDB. Cuatro cosas que importan y que suelen hacerse mal:\n//\n// 1. NO confiar en el payload. En el broker abierto cualquiera puede publicar\n//    en este topic. Se validan tipos y rangos fisiologicos ANTES de escribir.\n//\n// 2. USAR LA MARCA DE TIEMPO DEL DISPOSITIVO (campo ts), no la de llegada.\n//    Si el ESP32 estuvo 40 s sin red y vacia su buffer de golpe, esos 40\n//    registros tienen que caer en su instante real. Con la hora de Node-RED\n//    quedarian apilados en el mismo segundo y la serie mentiria.\n//\n// 3. DESCARTAR LOS NULOS. InfluxDB rechaza un campo nulo y aborta el lote\n//    completo: un solo bpm nulo (dedo retirado) tumbaria toda la escritura.\n//\n// 4. FORZAR FLOAT. InfluxDB fija el tipo del campo con el primer valor que\n//    recibe. Si el primer bpm es exactamente 72 lo guarda como entero y todo\n//    decimal posterior falla con \"field type conflict\". La unica salida es\n//    borrar el bucket, asi que mas vale prevenirlo.\n// ---------------------------------------------------------------------------\nconst d = msg.payload;\nif (typeof d !== \u0027object\u0027 || d === null) { node.warn(\u0027payload no es objeto\u0027); return null; }\n\nconst ts = Number(d.ts);\nlet cuando;\nif (Number.isFinite(ts) \u0026\u0026 ts \u003e= 1700000000) {\n    cuando = new Date(ts * 1000);\n} else if (d.buf === true) {\n    node.warn(\u0027ts invalido en registro de buffer: descartado\u0027);\n    return null;\n} else {\n    const ahoraMs = Date.now();\n    const ultimoAviso = context.get(\u0027ultimoAvisoTs\u0027) || 0;\n    if (ahoraMs - ultimoAviso \u003e 15000) {\n        node.warn(\u0027ts sin sincronizar en dato vivo: usando hora del servidor como respaldo\u0027);\n        context.set(\u0027ultimoAvisoTs\u0027, ahoraMs);\n    }\n    cuando = new Date(ahoraMs);\n}\n\nconst num = (v, min, max) =\u003e {\n    const x = Number(v);\n    return (v !== null \u0026\u0026 v !== undefined \u0026\u0026 Number.isFinite(x) \u0026\u0026 x \u003e= min \u0026\u0026 x \u003c= max)\n        ? x : undefined;\n};\nconst flt = (x) =\u003e (x === undefined ? undefined : x + 0.0000001);\n\nconst campos = {};\nconst bpm  = num(d.bpm, 20, 250);\nconst sqi  = num(d.sqi, 0, 100);\nconst pi   = num(d.pi, 0, 100);\nconst ibi  = num(d.ibi, 200, 3000);\nconst sdnn = num(d.sdnn, 0, 1000);\nconst ac   = num(d.ac_mv, 0, 3000);\nconst dc   = num(d.dc_mv, 0, 3300);\nconst rssi = num(d.rssi, -100, 0);\nconst z    = num(d.z, -100, 100);\nconst ewma = num(d.ewma, 20, 250);\n// Rango del DS18B20 acotado a lo fisiologicamente posible en un dedo:\n// fuera de 10..45 C es un sensor desconectado o mal cableado.\nconst temp = num(d.temp_c, 10, 45);\n\nif (bpm  !== undefined) campos.bpm    = flt(bpm);\nif (sqi  !== undefined) campos.sqi    = flt(sqi);\nif (ibi  !== undefined) campos.ibi    = flt(ibi);\nif (sdnn !== undefined) campos.sdnn   = flt(sdnn);\nif (ac   !== undefined) campos.ac_mv  = flt(ac);\nif (dc   !== undefined) campos.dc_mv  = flt(dc);\nif (rssi !== undefined) campos.rssi   = flt(rssi);\nif (temp !== undefined) campos.temp_c = flt(temp);\nif (z    !== undefined) campos.z      = flt(z);\nif (ewma !== undefined) campos.ewma   = flt(ewma);\n// El indice de perfusion solo se guarda si el hardware tiene canal de DC real.\nif (pi !== undefined \u0026\u0026 d.pi_valida === true) campos.pi = flt(pi);\n\ncampos.anomalia = (d.anomalia === true) ? 1.0000001 : 0.0000001;\ncampos.dedo     = (d.dedo === true)     ? 1.0000001 : 0.0000001;\ncampos.time     = cuando;\n\nif (Object.keys(campos).length \u003c= 3) return null;   // nada util que guardar\n\n// Etiquetas: metadatos categoricos de baja cardinalidad. \u0027regla\u0027 va como tag\n// para poder filtrar y agrupar por el motivo de la alarma en Grafana.\n// NUNCA pongas aqui algo que cambie en cada muestra: crearia una serie nueva\n// por punto y reventaria el bucket.\nconst etiquetas = {\n    grupo:       String(d.grupo || \u0027grupo05\u0027),\n    dispositivo: String(d.dev   || \u0027oximetro01\u0027),\n    regla:       String(d.regla || \u0027ninguna\u0027),\n    origen:      (d.buf === true) ? \u0027buffer\u0027 : \u0027vivo\u0027\n};\n\nmsg.payload = [campos, etiquetas];\nreturn msg;",
+        "outputs":  1,
+        "timeout":  0,
+        "noerr":  0,
+        "initialize":  "",
+        "finalize":  "",
+        "libs":  [
+
+                 ],
+        "x":  430,
+        "y":  100,
+        "wires":  [
+                      [
+                          "ox0022"
+                      ]
+                  ]
+    },
+    {
+        "id":  "ox0022",
+        "type":  "influxdb out",
+        "z":  "ox0001",
+        "influxdb":  "3227d96adc840b70",
+        "name":  "-\u003e measurement oximetro",
+        "measurement":  "oximetro",
+        "precision":  "",
+        "retentionPolicy":  "",
+        "database":  "",
+        "precisionV18FluxV20":  "ms",
+        "retentionPolicyV18Flux":  "",
+        "org":  "usc-iot",
+        "bucket":  "sensores",
+        "x":  760,
+        "y":  100,
+        "wires":  [
+
+                  ]
+    },
+    {
+        "id":  "ox0030",
+        "type":  "function",
+        "z":  "ox0001",
+        "name":  "bpm",
+        "func":  "// Si no hay dedo o BPM es nulo, envia 0 para que el gauge no quede congelado en la ultima lectura.\nif (msg.payload.bpm === null || msg.payload.bpm === undefined) {\n    msg.payload = 0;\n    return msg;\n}\nmsg.payload = msg.payload.bpm;\nreturn msg;",
+        "outputs":  1,
+        "timeout":  0,
+        "noerr":  0,
+        "initialize":  "",
+        "finalize":  "",
+        "libs":  [
+
+                 ],
+        "x":  410,
+        "y":  180,
+        "wires":  [
+                      [
+                          "ox0040"
+                      ]
+                  ]
+    },
+    {
+        "id":  "ox0031",
+        "type":  "function",
+        "z":  "ox0001",
+        "name":  "sqi",
+        "func":  "msg.payload = msg.payload.sqi ?? 0;\nreturn msg;",
+        "outputs":  1,
+        "timeout":  0,
+        "noerr":  0,
+        "initialize":  "",
+        "finalize":  "",
+        "libs":  [
+
+                 ],
+        "x":  410,
+        "y":  230,
+        "wires":  [
+                      [
+                          "ox0041"
+                      ]
+                  ]
+    },
+    {
+        "id":  "ox0032",
+        "type":  "function",
+        "z":  "ox0001",
+        "name":  "texto de estado clinico",
+        "func":  "const d = msg.payload;\nif (d.dedo !== true)  { msg.payload = \u0027SIN DEDO -- coloca el dedo en el sensor\u0027; }\nelse if (d.saturado)  { msg.payload = \u0027SENAL SATURADA -- revisa VREF y la ganancia\u0027; }\nelse if (d.anomalia)  { msg.payload = \u0027ANOMALIA: \u0027 + (d.regla || \u0027?\u0027) + \u0027  (\u0027 + (d.bpm ?? \u0027--\u0027) + \u0027 lpm)\u0027; }\nelse                  { msg.payload = \u0027Normal -- \u0027 + (d.bpm ?? \u0027--\u0027) + \u0027 lpm, SQI \u0027 + (d.sqi ?? \u0027--\u0027) +\n                                      (d.temp_c != null ? \u0027, \u0027 + d.temp_c + \u0027 C\u0027 : \u0027\u0027); }\nreturn msg;",
+        "outputs":  1,
+        "timeout":  0,
+        "noerr":  0,
+        "initialize":  "",
+        "finalize":  "",
+        "libs":  [
+
+                 ],
+        "x":  440,
+        "y":  280,
+        "wires":  [
+                      [
+                          "ox0042"
+                      ]
+                  ]
+    },
+    {
+        "id":  "ox0033",
+        "type":  "function",
+        "z":  "ox0001",
+        "name":  "salud del enlace",
+        "func":  "const d = msg.payload;\nmsg.payload = `RSSI ${d.rssi ?? \u0027--\u0027} dBm | heap ${Math.round((d.heap ?? 0)/1024)} kB | ` +\n              `activo ${Math.floor((d.up_s ?? 0)/60)} min | pendientes ${d.pend ?? 0}`;\nreturn msg;",
+        "outputs":  1,
+        "timeout":  0,
+        "noerr":  0,
+        "initialize":  "",
+        "finalize":  "",
+        "libs":  [
+
+                 ],
+        "x":  420,
+        "y":  330,
+        "wires":  [
+                      [
+                          "ox0043"
+                      ]
+                  ]
+    },
+    {
+        "id":  "ox0040",
+        "type":  "ui-gauge",
+        "z":  "ox0001",
+        "name":  "BPM",
+        "group":  "ox0015",
+        "order":  1,
+        "width":  "3",
+        "height":  "3",
+        "gtype":  "gauge-34",
+        "gstyle":  "needle",
+        "prefix":  "",
+        "suffix":  "",
+        "segments":  [
+                         {
+                             "from":  "30",
+                             "color":  "#2196f3"
+                         },
+                         {
+                             "from":  "50",
+                             "color":  "#4caf50"
+                         },
+                         {
+                             "from":  "100",
+                             "color":  "#ff9800"
+                         },
+                         {
+                             "from":  "120",
+                             "color":  "#f44336"
+                         }
+                     ],
+        "min":  "30",
+        "max":  "180",
+        "sizeThickness":  16,
+        "sizeGap":  4,
+        "sizeKeyThickness":  4,
+        "styleRounded":  true,
+        "styleGlow":  false,
+        "x":  690,
+        "y":  180,
+        "wires":  [
+
+                  ]
+    },
+    {
+        "id":  "ox0041",
+        "type":  "ui-gauge",
+        "z":  "ox0001",
+        "name":  "SQI",
+        "group":  "ox0015",
+        "order":  2,
+        "width":  "3",
+        "height":  "3",
+        "gtype":  "gauge-half",
+        "gstyle":  "rounded",
+        "prefix":  "",
+        "suffix":  "",
+        "segments":  [
+                         {
+                             "from":  "0",
+                             "color":  "#f44336"
+                         },
+                         {
+                             "from":  "40",
+                             "color":  "#ff9800"
+                         },
+                         {
+                             "from":  "70",
+                             "color":  "#4caf50"
+                         }
+                     ],
+        "min":  "0",
+        "max":  "100",
+        "sizeThickness":  16,
+        "sizeGap":  4,
+        "sizeKeyThickness":  4,
+        "styleRounded":  true,
+        "styleGlow":  false,
+        "x":  690,
+        "y":  230,
+        "wires":  [
+
+                  ]
+    },
+    {
+        "id":  "ox0042",
+        "type":  "ui-text",
+        "z":  "ox0001",
+        "group":  "ox0015",
+        "order":  3,
+        "width":  "6",
+        "height":  "1",
+        "name":  "estado clinico",
+        "label":  "Estado",
+        "format":  "{{msg.payload}}",
+        "layout":  "row-spread",
+        "style":  false,
+        "font":  "",
+        "fontSize":  16,
+        "color":  "#717171",
+        "x":  700,
+        "y":  280,
+        "wires":  [
+
+                  ]
+    },
+    {
+        "id":  "ox0043",
+        "type":  "ui-text",
+        "z":  "ox0001",
+        "group":  "ox0017",
+        "order":  1,
+        "width":  "6",
+        "height":  "1",
+        "name":  "enlace",
+        "label":  "Enlace",
+        "format":  "{{msg.payload}}",
+        "layout":  "row-spread",
+        "style":  false,
+        "font":  "",
+        "fontSize":  13,
+        "color":  "#717171",
+        "x":  680,
+        "y":  330,
+        "wires":  [
+
+                  ]
+    },
+    {
+        "id":  "ox0050",
+        "type":  "mqtt in",
+        "z":  "ox0001",
+        "name":  "onda ppg",
+        "topic":  "usc/iot/proyecto/grupo05/esp32/oximetro01/ppg",
+        "qos":  "0",
+        "datatype":  "json",
+        "broker":  "ox0010",
+        "nl":  false,
+        "rap":  true,
+        "rh":  0,
+        "inputs":  0,
+        "x":  130,
+        "y":  420,
+        "wires":  [
+                      [
+                          "ox0051"
+                      ]
+                  ]
+    },
+    {
+        "id":  "ox0051",
+        "type":  "function",
+        "z":  "ox0001",
+        "name":  "expandir lote a 25 puntos",
+        "func":  "// El ESP32 manda UN mensaje por segundo con 25 muestras en un arreglo, en vez\n// de 25 mensajes por segundo: menos trafico, menos cabeceras MQTT y menos carga\n// en el broker (1 PUBLISH de ~200 B frente a 25 de ~60 B).\n// Aqui se abre el lote y se le devuelve a cada muestra su instante real,\n// separandolas 1000/fs milisegundos.\nconst d = msg.payload;\nif (!d || !Array.isArray(d.v)) return null;\nconst fs = Number(d.fs) || 25;\nconst t0 = (Number(d.ts) || (Date.now() / 1000)) * 1000;\nconst paso = 1000 / fs;\n\nconst salida = d.v.map((valor, i) =\u003e ({\n    topic: \u0027PPG\u0027,\n    payload: Number(valor) / 10.0,      // el firmware envia decimas de mV\n    timestamp: t0 + i * paso\n}));\nreturn [salida];",
+        "outputs":  1,
+        "timeout":  0,
+        "noerr":  0,
+        "initialize":  "",
+        "finalize":  "",
+        "libs":  [
+
+                 ],
+        "x":  420,
+        "y":  420,
+        "wires":  [
+                      [
+                          "ox0052"
+                      ]
+                  ]
+    },
+    {
+        "id":  "ox0052",
+        "type":  "ui-chart",
+        "z":  "ox0001",
+        "group":  "ox0016",
+        "name":  "onda PPG",
+        "label":  "Fotopletismografia (AC, mV)",
+        "order":  1,
+        "chartType":  "line",
+        "category":  "topic",
+        "categoryType":  "msg",
+        "xAxisProperty":  "timestamp",
+        "xAxisPropertyType":  "msg",
+        "xAxisType":  "time",
+        "xAxisFormat":  "",
+        "xAxisFormatType":  "auto",
+        "yAxisProperty":  "payload",
+        "yAxisPropertyType":  "msg",
+        "ymin":  "",
+        "ymax":  "",
+        "bins":  10,
+        "action":  "append",
+        "stackSeries":  false,
+        "pointShape":  "circle",
+        "pointRadius":  0,
+        "showLegend":  false,
+        "removeOlder":  "15",
+        "removeOlderUnit":  "1",
+        "removeOlderPoints":  "400",
+        "colors":  [
+                       "#b3131b"
+                   ],
+        "width":  "6",
+        "height":  "5",
+        "interpolation":  "linear",
+        "x":  700,
+        "y":  420,
+        "wires":  [
+                      [
+
+                      ]
+                  ]
+    },
+    {
+        "id":  "ox0060",
+        "type":  "mqtt in",
+        "z":  "ox0001",
+        "name":  "estado (LWT retenido)",
+        "topic":  "usc/iot/proyecto/grupo05/esp32/oximetro01/estado",
+        "qos":  "1",
+        "datatype":  "auto",
+        "broker":  "ox0010",
+        "nl":  false,
+        "rap":  true,
+        "rh":  1,
+        "inputs":  0,
+        "x":  160,
+        "y":  500,
+        "wires":  [
+                      [
+                          "ox0061"
+                      ]
+                  ]
+    },
+    {
+        "id":  "ox0061",
+        "type":  "function",
+        "z":  "ox0001",
+        "name":  "online / offline",
+        "func":  "// Este topic es RETENIDO y ademas es el Last Will del dispositivo. Por eso el\n// dashboard puede distinguir \"el paciente tiene 0 lpm\" (emergencia) de \"el\n// dispositivo se desconecto\" (fallo tecnico). Sin LWT, un oximetro desenchufado\n// se veria igual que un paro cardiaco: un fallo peligroso, no cosmetico.\nconst v = String(msg.payload).trim();\nmsg.payload = (v === \u0027online\u0027) ? \u0027DISPOSITIVO EN LINEA\u0027 : \u0027DISPOSITIVO DESCONECTADO\u0027;\nreturn msg;",
+        "outputs":  1,
+        "timeout":  0,
+        "noerr":  0,
+        "initialize":  "",
+        "finalize":  "",
+        "libs":  [
+
+                 ],
+        "x":  410,
+        "y":  500,
+        "wires":  [
+                      [
+                          "ox0062"
+                      ]
+                  ]
+    },
+    {
+        "id":  "ox0062",
+        "type":  "ui-text",
+        "z":  "ox0001",
+        "group":  "ox0017",
+        "order":  2,
+        "width":  "3",
+        "height":  "1",
+        "name":  "conexion",
+        "label":  "Conexion",
+        "format":  "{{msg.payload}}",
+        "layout":  "row-spread",
+        "style":  false,
+        "font":  "",
+        "fontSize":  14,
+        "color":  "#717171",
+        "x":  660,
+        "y":  500,
+        "wires":  [
+
+                  ]
+    },
+    {
+        "id":  "ox0070",
+        "type":  "mqtt in",
+        "z":  "ox0001",
+        "name":  "alerta",
+        "topic":  "usc/iot/proyecto/grupo05/esp32/oximetro01/alerta",
+        "qos":  "1",
+        "datatype":  "json",
+        "broker":  "ox0010",
+        "nl":  false,
+        "rap":  true,
+        "rh":  0,
+        "inputs":  0,
+        "x":  120,
+        "y":  570,
+        "wires":  [
+                      [
+                          "ox0071"
+                      ]
+                  ]
+    },
+    {
+        "id":  "ox0071",
+        "type":  "function",
+        "z":  "ox0001",
+        "name":  "formatear aviso",
+        "func":  "const d = msg.payload || {};\nconst texto = {\n    \u0027R4_senal\u0027:   \u0027Senal perdida o dedo retirado\u0027,\n    \u0027R1_clinico\u0027: \u0027Fuera del rango clinico seguro\u0027,\n    \u0027R2_zscore\u0027:  \u0027Desviacion estadistica (z-score robusto)\u0027,\n    \u0027R3_ewma\u0027:    \u0027Deriva sostenida (carta EWMA)\u0027,\n    \u0027R2+R3\u0027:      \u0027Desviacion y deriva simultaneas\u0027\n}[d.regla] || (\u0027Regla: \u0027 + d.regla);\n\nmsg.payload = \u0027ANOMALIA -- \u0027 + texto + \u0027\\nBPM \u0027 + (d.bpm ?? \u0027--\u0027) +\n              \u0027 | z \u0027 + (d.z ?? \u0027--\u0027) + \u0027 | SQI \u0027 + (d.sqi ?? \u0027--\u0027);\nreturn msg;",
+        "outputs":  1,
+        "timeout":  0,
+        "noerr":  0,
+        "initialize":  "",
+        "finalize":  "",
+        "libs":  [
+
+                 ],
+        "x":  390,
+        "y":  570,
+        "wires":  [
+                      [
+                          "ox0072"
+                      ]
+                  ]
+    },
+    {
+        "id":  "ox0072",
+        "type":  "ui-notification",
+        "z":  "ox0001",
+        "ui":  "ox0012",
+        "position":  "top right",
+        "colorDefault":  false,
+        "color":  "#b3131b",
+        "displayTime":  "8",
+        "showCountdown":  true,
+        "outputs":  0,
+        "allowDismiss":  true,
+        "dismissText":  "Entendido",
+        "allowConfirm":  false,
+        "confirmText":  "",
+        "raw":  false,
+        "className":  "",
+        "name":  "aviso de anomalia",
+        "x":  660,
+        "y":  570,
+        "wires":  [
+
+                  ]
+    },
+    {
+        "id":  "ox0080",
+        "type":  "ui-switch",
+        "z":  "ox0001",
+        "name":  "silenciar buzzer",
+        "label":  "Silenciar buzzer",
+        "group":  "ox0017",
+        "order":  3,
+        "width":  "3",
+        "height":  "1",
+        "passthru":  false,
+        "decouple":  false,
+        "topic":  "",
+        "topicType":  "str",
+        "style":  "",
+        "className":  "",
+        "onvalue":  "true",
+        "onvalueType":  "bool",
+        "onicon":  "volume-off",
+        "oncolor":  "#f44336",
+        "offvalue":  "false",
+        "offvalueType":  "bool",
+        "officon":  "volume-high",
+        "offcolor":  "#4caf50",
+        "x":  140,
+        "y":  650,
+        "wires":  [
+                      [
+                          "ox0082"
+                      ]
+                  ]
+    },
+    {
+        "id":  "ox0081",
+        "type":  "ui-button",
+        "z":  "ox0001",
+        "group":  "ox0017",
+        "name":  "probar buzzer",
+        "label":  "Probar buzzer",
+        "order":  4,
+        "width":  "3",
+        "height":  "1",
+        "tooltip":  "",
+        "color":  "",
+        "bgcolor":  "",
+        "className":  "",
+        "icon":  "bell-ring",
+        "iconPosition":  "left",
+        "payload":  "prueba",
+        "payloadType":  "str",
+        "topic":  "",
+        "topicType":  "str",
+        "x":  130,
+        "y":  710,
+        "wires":  [
+                      [
+                          "ox0082"
+                      ]
+                  ]
+    },
+    {
+        "id":  "ox0082",
+        "type":  "function",
+        "z":  "ox0001",
+        "name":  "armar comando",
+        "func":  "// Se construye el JSON exacto que el firmware espera y valida. Si llegara\n// cualquier otra cosa, el ESP32 la descarta sin bloquearse (ver alRecibirMensaje).\nlet modo;\nif (msg.payload === \u0027prueba\u0027)  modo = \u0027prueba\u0027;\nelse if (msg.payload === true) modo = \u0027silencio\u0027;\nelse                           modo = \u0027auto\u0027;\nmsg.payload = { modo: modo };\nreturn msg;",
+        "outputs":  1,
+        "timeout":  0,
+        "noerr":  0,
+        "initialize":  "",
+        "finalize":  "",
+        "libs":  [
+
+                 ],
+        "x":  400,
+        "y":  680,
+        "wires":  [
+                      [
+                          "ox0083"
+                      ]
+                  ]
+    },
+    {
+        "id":  "ox0083",
+        "type":  "mqtt out",
+        "z":  "ox0001",
+        "name":  "buzzer/control",
+        "topic":  "usc/iot/proyecto/grupo05/esp32/oximetro01/buzzer/control",
+        "qos":  "1",
+        "retain":  "false",
+        "respTopic":  "",
+        "contentType":  "",
+        "userProps":  "",
+        "correl":  "",
+        "expiry":  "",
+        "broker":  "ox0010",
+        "x":  660,
+        "y":  680,
+        "wires":  [
+
+                  ]
+    },
+    {
+        "id":  "ox0090",
+        "type":  "debug",
+        "z":  "ox0001",
+        "name":  "telemetria cruda",
+        "active":  false,
+        "tosidebar":  true,
+        "console":  false,
+        "tostatus":  false,
+        "complete":  "payload",
+        "targetType":  "msg",
+        "statusVal":  "",
+        "statusType":  "auto",
+        "x":  430,
+        "y":  40,
+        "wires":  [
+
+                  ]
+    },
+    {
+        "id":  "ox0034",
+        "type":  "function",
+        "z":  "ox0001",
+        "name":  "temperatura",
+        "func":  "const t = msg.payload.temp_c;\nmsg.payload = (t === null || t === undefined) ? \u0027-- C\u0027 : (Number(t).toFixed(1) + \u0027 C\u0027);\nreturn msg;",
+        "outputs":  1,
+        "timeout":  0,
+        "noerr":  0,
+        "initialize":  "",
+        "finalize":  "",
+        "libs":  [
+
+                 ],
+        "x":  420,
+        "y":  380,
+        "wires":  [
+                      [
+                          "ox0044"
+                      ]
+                  ]
+    },
+    {
+        "id":  "ox0044",
+        "type":  "ui-text",
+        "z":  "ox0001",
+        "group":  "ox0015",
+        "order":  4,
+        "width":  "6",
+        "height":  "1",
+        "name":  "temperatura periferica",
+        "label":  "Temperatura (DS18B20)",
+        "format":  "{{msg.payload}}",
+        "layout":  "row-spread",
+        "style":  false,
+        "font":  "",
+        "fontSize":  16,
+        "color":  "#717171",
+        "x":  710,
+        "y":  380,
+        "wires":  [
+
+                  ]
+    },
+    {
+        "id":  "ox0095",
+        "type":  "catch",
+        "z":  "ox0001",
+        "name":  "capturar errores del flujo",
+        "scope":  null,
+        "uncaught":  false,
+        "x":  160,
+        "y":  780,
+        "wires":  [
+                      [
+                          "ox0096"
+                      ]
+                  ]
+    },
+    {
+        "id":  "ox0096",
+        "type":  "debug",
+        "z":  "ox0001",
+        "name":  "errores de flujo",
+        "active":  true,
+        "tosidebar":  true,
+        "console":  true,
+        "tostatus":  false,
+        "complete":  "error",
+        "targetType":  "msg",
+        "statusVal":  "",
+        "statusType":  "auto",
+        "x":  430,
+        "y":  780,
+        "wires":  [
+
+                  ]
+    }
+]

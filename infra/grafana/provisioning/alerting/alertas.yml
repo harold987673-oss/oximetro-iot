@@ -1,0 +1,136 @@
+# ============================================================================
+#  Aprovisionamiento de reglas de alerta de Grafana (Unified Alerting)
+#  Cubre los requisitos 7.2 (alertas visibles) y 7.3 (alerta de anomalias)
+#  de forma 100% reproducible al levantar Docker desde cero.
+# ============================================================================
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: oximetro-alertas
+    folder: Oximetro IoT
+    interval: 10s
+    rules:
+      - uid: ox-alerta-anomalia
+        title: Anomalia cardiaca o de senal detectada
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 120
+              to: 0
+            datasourceUid: influx-oximetro
+            model:
+              query: |
+                from(bucket: "sensores")
+                  |> range(start: -2m)
+                  |> filter(fn: (r) => r._measurement == "oximetro" and r._field == "anomalia")
+                  |> filter(fn: (r) => r.grupo == "grupo05" and r.dispositivo == "oximetro01")
+                  |> group(columns: ["_field"])
+                  |> max()
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 120
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              settings:
+                mode: dropNN
+              refId: B
+          - refId: C
+            relativeTimeRange:
+              from: 120
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    params:
+                      - 0.5
+                    type: gt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              refId: C
+        noDataState: OK
+        execErrState: Error
+        for: 0s
+        annotations:
+          summary: "Anomalia detectada en el oximetro grupo05/oximetro01 (z-score/EWMA/SQI)"
+        labels:
+          severity: critical
+          grupo: grupo05
+          dispositivo: oximetro01
+
+      - uid: ox-alerta-desconexion
+        title: Dispositivo sin reportar (fallo tecnico)
+        condition: C
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 90
+              to: 0
+            datasourceUid: influx-oximetro
+            model:
+              query: |
+                from(bucket: "sensores")
+                  |> range(start: -90s)
+                  |> filter(fn: (r) => r._measurement == "oximetro" and r._field == "rssi")
+                  |> filter(fn: (r) => r.grupo == "grupo05" and r.dispositivo == "oximetro01")
+                  |> group(columns: ["_field"])
+                  |> count()
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 90
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: reduce
+              expression: A
+              reducer: last
+              refId: B
+          - refId: C
+            relativeTimeRange:
+              from: 90
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: threshold
+              expression: B
+              conditions:
+                - evaluator:
+                    params:
+                      - 1
+                    type: lt
+                  operator:
+                    type: and
+                  query:
+                    params:
+                      - C
+                  reducer:
+                    params: []
+                    type: last
+                  type: query
+              refId: C
+        noDataState: Alerting
+        execErrState: Error
+        for: 30s
+        annotations:
+          summary: "El ESP32-C3 grupo05/oximetro01 no reporta telemetria hace mas de 90 s"
+        labels:
+          severity: warning
+          grupo: grupo05
+          dispositivo: oximetro01

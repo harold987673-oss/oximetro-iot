@@ -1,0 +1,56 @@
+# ============================================================================
+#  Listas de control de acceso -- principio de minimo privilegio
+#
+#  Sintaxis de Mosquitto:
+#    topic write X  -> el usuario PUEDE PUBLICAR en X
+#    topic read  X  -> el usuario PUEDE SUSCRIBIRSE y recibir X
+#    +  comodin de un nivel     #  comodin de varios niveles (solo al final)
+#
+#  Identificador oficial del grupo: grupo05, dispositivo: oximetro01.
+#  Solo aplica cuando corre mosquitto-segura.conf.
+# ============================================================================
+
+# ---------------------------------------------------------------------------
+#  DISPOSITIVO (el ESP32-C3)
+#
+#  Los topics se enumeran uno por uno a proposito, en vez de usar .../# , para
+#  que el permiso sea exactamente el que necesita y nada mas. El oximetro
+#  publica datos y lee comandos; no puede publicar comandos ni leer los datos
+#  de nadie, ni siquiera los propios.
+# ---------------------------------------------------------------------------
+user oximetro01
+topic write usc/iot/proyecto/grupo05/esp32/oximetro01/telemetria
+topic write usc/iot/proyecto/grupo05/esp32/oximetro01/ppg
+topic write usc/iot/proyecto/grupo05/esp32/oximetro01/alerta
+topic write usc/iot/proyecto/grupo05/esp32/oximetro01/estado
+topic write usc/iot/proyecto/grupo05/esp32/oximetro01/buzzer/estado
+topic read  usc/iot/proyecto/grupo05/esp32/oximetro01/buzzer/control
+
+# ---------------------------------------------------------------------------
+#  DASHBOARD (Node-RED)
+#
+#  Lee todo lo del grupo, pero lo unico que puede escribir son comandos de
+#  buzzer. Si alguien roba estas credenciales no puede falsificar telemetria.
+# ---------------------------------------------------------------------------
+user dashboard
+topic read  usc/iot/proyecto/grupo05/#
+topic write usc/iot/proyecto/grupo05/esp32/+/buzzer/control
+
+# ---------------------------------------------------------------------------
+#  ATACANTE (solo para la demostracion)
+#
+#  Credenciales validas y CERO permisos, para demostrar algo que suele
+#  confundirse: autenticar no es autorizar. El atacante entra al broker (la
+#  conexion se acepta) pero sus publicaciones se descartan y sus
+#  suscripciones no reciben nada. En el log del broker aparece como
+#  "ACL denying access".
+#  Quita el comentario de la linea de abajo para mostrar como un permiso mal
+#  puesto reabre el agujero.
+# ---------------------------------------------------------------------------
+user atacante
+# topic write usc/iot/proyecto/grupo05/esp32/oximetro01/telemetria
+
+# ---------------------------------------------------------------------------
+#  Cualquier usuario no listado aqui no tiene ningun permiso.
+#  No hay seccion "pattern" ni "topic" global: nada queda abierto por defecto.
+# ---------------------------------------------------------------------------

@@ -1,0 +1,129 @@
+# ============================================================================
+#  STACK COMPLETO DEL PROYECTO  --  un solo comando levanta las cuatro piezas
+#
+#      Mosquitto  (broker MQTT)        1883 / 8883
+#      InfluxDB 2 (serie temporal)     8086
+#      Node-RED   (puente + control)   1880
+#      Grafana    (dashboard)          3000
+#
+#  POR QUE TODO LOCAL Y NO EN LA NUBE
+#  El dia de la sustentacion dependes del WiFi del salon o de un hotspot. Si
+#  InfluxDB Cloud o Grafana Cloud no responden, no tienes demostracion y no es
+#  culpa tuya. Con el stack local el ESP32 se conecta al hotspot del PC y todo
+#  vive en esa maquina: funciona sin Internet. Ademas Wireshark puede capturar
+#  el trafico MQTT en tu propia red, que es lo que hace posible el demo de
+#  seguridad antes/despues.
+#  Si ademas quieres la version en la nube, el runbook explica como replicar.
+#
+#  ARRANQUE
+#      cp .env.ejemplo .env     (y edita las claves)
+#      ./levantar.sh
+#      ./verificar.sh
+# ============================================================================
+
+name: oximetro
+
+services:
+
+  # ---------------------------------------------------------------- MOSQUITTO
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: ox-mosquitto
+    restart: unless-stopped
+    ports:
+      - "1883:1883"      # MQTT en claro: desarrollo y fase ANTES del demo
+      - "8883:8883"      # MQTT sobre TLS: fase DESPUES
+    volumes:
+      # MOSQUITTO_CONF decide cual configuracion se monta: abierta o segura.
+      - ./mosquitto/config/${MOSQUITTO_CONF:-mosquitto.conf}:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/config/acl:/mosquitto/config/acl:ro
+      - ./mosquitto/config/passwords.txt:/mosquitto/config/passwords.txt
+      - ./mosquitto/certs:/mosquitto/certs:ro
+      - mosquitto_data:/mosquitto/data
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 1883 || nc -z 127.0.0.1 8883"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ----------------------------------------------------------------- INFLUXDB
+  influxdb:
+    image: influxdb:2.7
+    container_name: ox-influxdb
+    restart: unless-stopped
+    ports:
+      - "8086:8086"
+    environment:
+      # Estas variables solo se usan la PRIMERA vez, cuando el volumen esta
+      # vacio. Si cambias el token despues, hay que borrar el volumen:
+      #   docker compose down -v
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUX_USER}
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUX_ORG}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUX_BUCKET}
+      DOCKER_INFLUXDB_INIT_RETENTION: 30d
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN}
+    volumes:
+      - influxdb_data:/var/lib/influxdb2
+      - influxdb_config:/etc/influxdb2
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # ------------------------------------------------------------------ NODERED
+  nodered:
+    build: ./nodered          # imagen propia: trae ya los nodos que hacen falta
+    container_name: ox-nodered
+    restart: unless-stopped
+    ports:
+      - "1880:1880"
+    environment:
+      TZ: America/Bogota
+      INFLUX_TOKEN: ${INFLUX_TOKEN}
+      INFLUX_ORG: ${INFLUX_ORG}
+      INFLUX_BUCKET: ${INFLUX_BUCKET}
+      MQTT_HOST: mosquitto
+      MQTT_PORT: ${MQTT_PORT:-1883}
+      MQTT_USER: ${MQTT_USER_NODERED:-}
+      MQTT_PASS: ${MQTT_PASS_NODERED:-}
+    volumes:
+      - ./nodered/data:/data
+      - ./mosquitto/certs:/certs:ro
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+      influxdb:
+        condition: service_healthy
+
+  # ------------------------------------------------------------------ GRAFANA
+  grafana:
+    image: grafana/grafana-oss:11.3.0
+    container_name: ox-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      # El aprovisionamiento lee este token desde el entorno, asi no queda
+      # escrito en ningun archivo que se suba al repositorio.
+      INFLUX_TOKEN: ${INFLUX_TOKEN}
+      INFLUX_ORG: ${INFLUX_ORG}
+      INFLUX_BUCKET: ${INFLUX_BUCKET}
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      influxdb:
+        condition: service_healthy
+
+volumes:
+  mosquitto_data:
+  influxdb_data:
+  influxdb_config:
+  grafana_data:

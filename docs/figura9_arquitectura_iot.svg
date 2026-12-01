@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1020" viewBox="0 0 1800 1020">
+  <defs>
+    <style>
+      .title { font: 700 26px "Segoe UI", Arial, sans-serif; fill: #0F172A; }
+      .subtitle { font: 400 14.5px "Segoe UI", Arial, sans-serif; fill: #475569; }
+      .layer-title { font: 700 14px "Segoe UI", Arial, sans-serif; letter-spacing: 0.6px; }
+      .box-title { font: 700 15px "Segoe UI", Arial, sans-serif; fill: #0F172A; }
+      .box-sub { font: 600 11.5px "Segoe UI", Arial, sans-serif; fill: #334155; }
+      .box-text { font: 400 12px "Segoe UI", Arial, sans-serif; fill: #334155; }
+      .mono { font: 600 11.2px "Consolas", "Courier New", monospace; fill: #1E293B; }
+      .badge { font: 700 11.5px "Segoe UI", Arial, sans-serif; fill: #FFFFFF; }
+      .edge-lbl { font: 700 11.5px "Segoe UI", Arial, sans-serif; fill: #1E293B; }
+      .edge-sub { font: 400 11px "Segoe UI", Arial, sans-serif; fill: #475569; }
+    </style>
+    <marker id="arrow-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0E7490"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#15803D"/>
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3730A3"/>
+    </marker>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="112%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Fondo blanco limpio para informe Word y diapositivas -->
+  <rect width="1800" height="1020" fill="#FFFFFF"/>
+
+  <!-- Encabezado superior -->
+  <rect x="28" y="20" width="1744" height="72" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="28" y="20" width="8" height="72" rx="4" fill="#1E3A8A"/>
+  <text x="54" y="51" class="title">Arquitectura IoT Completa — Prototipo Experimental de Oxímetro de Pulso (Grupo 05)</text>
+  <text x="54" y="76" class="subtitle">Adquisición PPG/Temperatura (CNY70 + LM324 + DS18B20) · Procesamiento en el borde (ESP32-C3 SuperMini) · Seguridad MQTT/TLS + ACL · Stack Local Docker</text>
+
+  <!-- ===================================================================== -->
+  <!-- CAPA 1: SENSADO Y ACONDICIONAMIENTO (x=28..330)                       -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="112" width="302" height="744" rx="12" fill="#F0FDFA" stroke="#0E7490" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <rect x="28" y="112" width="302" height="36" rx="10" fill="#0E7490"/>
+  <text x="179" y="135" text-anchor="middle" class="layer-title" fill="#FFFFFF">1. SENSADO Y ANALÓGICO</text>
+
+  <!-- CNY70 -->
+  <rect x="48" y="172" width="262" height="136" rx="10" fill="#FFFFFF" stroke="#0E7490" stroke-width="1.6" filter="url(#shadow)"/>
+  <text x="179" y="198" text-anchor="middle" class="box-title">Sensor Óptico CNY70</text>
+  <text x="179" y="220" text-anchor="middle" class="box-text">Emisor IR reflexivo (~950 nm)</text>
+  <text x="179" y="240" text-anchor="middle" class="box-text">+ fototransistor receptor</text>
+  <rect x="68" y="256" width="222" height="38" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1"/>
+  <text x="179" y="272" text-anchor="middle" class="edge-lbl" fill="#92400E">1 sola longitud de onda</text>
+  <text x="179" y="287" text-anchor="middle" class="edge-sub" fill="#92400E">Mide PPG/BPM (no estima SpO₂)</text>
+
+  <!-- Flecha CNY70 -> LM324 -->
+  <line x1="179" y1="308" x2="179" y2="354" stroke="#0E7490" stroke-width="2.4" marker-end="url(#arrow-teal)"/>
+  <text x="190" y="336" class="edge-sub">Señal óptica</text>
+
+  <!-- LM324 -->
+  <rect x="48" y="362" width="262" height="196" rx="10" fill="#FFFFFF" stroke="#0E7490" stroke-width="1.6" filter="url(#shadow)"/>
+  <text x="179" y="388" text-anchor="middle" class="box-title">Acondicionamiento LM324</text>
+  <text x="179" y="408" text-anchor="middle" class="box-sub">Alimentación recomendada: 3,3 V</text>
+  <line x1="66" y1="420" x2="292" y2="420" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="64" y="442" class="box-text">• Derivador pasa-altas (fc ≈ 0,5 Hz)</text>
+  <text x="64" y="464" class="box-text">• Filtro pasa-bajas activo (fc ≈ 5 Hz)</text>
+  <text x="64" y="486" class="box-text">• Búfer + referencia VREF (polarización)</text>
+  <text x="64" y="508" class="box-text">• Integrador con ganancia ajustable</text>
+  <rect x="68" y="520" width="222" height="24" rx="5" fill="#E0F2FE"/>
+  <text x="179" y="536" text-anchor="middle" class="mono">Acople AC · PIN_DC = -1</text>
+
+  <!-- DS18B20 -->
+  <rect x="48" y="622" width="262" height="160" rx="10" fill="#FFFFFF" stroke="#0E7490" stroke-width="1.6" filter="url(#shadow)"/>
+  <text x="179" y="648" text-anchor="middle" class="box-title">Sensor Digital DS18B20</text>
+  <text x="179" y="670" text-anchor="middle" class="box-sub">Temperatura periférica (°C)</text>
+  <line x1="66" y1="682" x2="292" y2="682" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="64" y="704" class="box-text">• Protocolo 1-Wire asíncrono (5 s)</text>
+  <text x="64" y="726" class="box-text">• Resolución 11 bits (0,125 °C / 375 ms)</text>
+  <text x="64" y="748" class="box-text">• Resistencia pull-up 4,7 kΩ a 3,3 V</text>
+  <rect x="68" y="758" width="222" height="18" rx="4" fill="#E0F2FE"/>
+  <text x="179" y="771" text-anchor="middle" class="mono">Rango validado: 10 – 45 °C</text>
+
+  <!-- ===================================================================== -->
+  <!-- CAPA 2: BORDE - ESP32-C3 SUPERMINI (x=378..770)                       -->
+  <!-- ===================================================================== -->
+  <rect x="378" y="112" width="392" height="744" rx="12" fill="#EEF2FF" stroke="#3730A3" stroke-width="2"/>
+  <rect x="378" y="112" width="392" height="36" rx="10" fill="#3730A3"/>
+  <text x="574" y="135" text-anchor="middle" class="layer-title" fill="#FFFFFF">2. PROCESAMIENTO EDGE — ESP32-C3 SUPERMINI</text>
+  <text x="574" y="168" text-anchor="middle" class="box-sub">RISC-V 32-bit 160 MHz (mononúcleo) · FreeRTOS · Wi-Fi 2,4 GHz · mbedTLS</text>
+
+  <!-- Flechas Capa 1 -> Capa 2 -->
+  <line x1="310" y1="455" x2="394" y2="275" stroke="#0E7490" stroke-width="2.4" marker-end="url(#arrow-teal)"/>
+  <rect x="315" y="340" width="76" height="32" rx="4" fill="#FFFFFF" stroke="#0E7490" stroke-width="1"/>
+  <text x="353" y="354" text-anchor="middle" class="mono">GPIO3</text>
+  <text x="353" y="367" text-anchor="middle" class="edge-sub">ADC1_CH3</text>
+
+  <line x1="310" y1="702" x2="394" y2="575" stroke="#0E7490" stroke-width="2.4" marker-end="url(#arrow-teal)"/>
+  <rect x="317" y="616" width="72" height="32" rx="4" fill="#FFFFFF" stroke="#0E7490" stroke-width="1"/>
+  <text x="353" y="630" text-anchor="middle" class="mono">GPIO1</text>
+  <text x="353" y="643" text-anchor="middle" class="edge-sub">1-Wire</text>
+
+  <!-- Bloque DSP -->
+  <rect x="398" y="182" width="352" height="172" rx="10" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="398" y="182" width="352" height="28" rx="8" fill="#E0E7FF"/>
+  <text x="574" y="201" text-anchor="middle" class="box-title">Tarea DSP (tareaMuestreo · Prioridad 5 · 100 Hz)</text>
+  <text x="414" y="228" class="box-text">• Sobremuestreo ADC ×4 calibrado (analogReadMilliVolts)</text>
+  <text x="414" y="249" class="box-text">• Seguidor DC (0,20 Hz) + Butterworth LP 4.º orden (4,0 Hz)</text>
+  <text x="414" y="270" class="box-text">• Envolvente adaptativa + picos con interpolación parabólica</text>
+  <text x="414" y="291" class="box-text">• BPM (mediana 5 IBI), SDNN, SQI (0–100) y detección dedo</text>
+  <text x="414" y="312" class="box-text">• Diezmado PPG 100 → 25 Hz (OLED + telemetría de onda)</text>
+  <text x="574" y="335" text-anchor="middle" class="mono">Atenuación 60 Hz: 94 dB · Error sintético ≤ 0,53 lpm</text>
+
+  <!-- Bloque Detección de Anomalías -->
+  <rect x="398" y="370" width="352" height="142" rx="10" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="398" y="370" width="352" height="28" rx="8" fill="#E0E7FF"/>
+  <text x="574" y="389" text-anchor="middle" class="box-title">Detector Estadístico de Anomalías (1 Hz)</text>
+  <text x="414" y="416" class="box-text">• Ventana deslizante 60 s (calentamiento mínimo 30 s)</text>
+  <text x="414" y="437" class="box-text">• R2: z-score robusto (mediana / MAD, |z| &gt; 3,0)</text>
+  <text x="414" y="458" class="box-text">• R3: Carta de control EWMA (λ = 0,20, ±3σ)</text>
+  <text x="414" y="479" class="box-text">• R4: Calidad de dato (SQI &lt; 40) + R1: ref. 50–120 lpm</text>
+  <text x="414" y="500" class="mono">Histéresis asimétrica 3/3 (evita falsas alarmas)</text>
+
+  <!-- Bloque Red, Reloj y Resiliencia -->
+  <rect x="398" y="528" width="352" height="156" rx="10" fill="#FFFFFF" stroke="#4338CA" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="398" y="528" width="352" height="28" rx="8" fill="#E0E7FF"/>
+  <text x="574" y="547" text-anchor="middle" class="box-title">Red, Reloj y Resiliencia (tareaRed + loop)</text>
+  <text x="414" y="574" class="box-text">• Wi-Fi STA 2,4 GHz (TX 8,5 dBm) con reconexión automática</text>
+  <text x="414" y="595" class="box-text">• Reloj: NTP (UDP 123) + respaldo HTTP Date (:1880 local)</text>
+  <text x="414" y="616" class="box-text">• MQTT con mutex (mtxMqtt) + mqtt.loop() continuo</text>
+  <text x="414" y="637" class="box-text">• Búfer offline (120 regs) + Last Will retenido (LWT)</text>
+  <text x="574" y="660" text-anchor="middle" class="mono">Validación estricta de comandos en buzzer/control</text>
+
+  <!-- Periféricos Locales (3 cajas inferiores) -->
+  <rect x="398" y="704" width="110" height="132" rx="8" fill="#FFFFFF" stroke="#6366F1" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="453" y="726" text-anchor="middle" class="box-title" style="font-size:13px">OLED 0,96"</text>
+  <text x="453" y="746" text-anchor="middle" class="mono">I2C 400 kHz</text>
+  <text x="453" y="766" text-anchor="middle" class="mono">GPIO8 / 9</text>
+  <text x="453" y="788" text-anchor="middle" class="edge-sub">SSD1306 0x3C</text>
+  <text x="453" y="806" text-anchor="middle" class="edge-sub">BPM, SQI, T°</text>
+  <text x="453" y="822" text-anchor="middle" class="edge-sub">Onda 10 FPS</text>
+
+  <rect x="519" y="704" width="110" height="132" rx="8" fill="#FFFFFF" stroke="#6366F1" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="574" y="726" text-anchor="middle" class="box-title" style="font-size:13px">Buzzer</text>
+  <text x="574" y="746" text-anchor="middle" class="mono">PWM LEDC</text>
+  <text x="574" y="766" text-anchor="middle" class="mono">GPIO10</text>
+  <text x="574" y="788" text-anchor="middle" class="edge-sub">Tonos por regla</text>
+  <text x="574" y="806" text-anchor="middle" class="edge-sub">No bloqueante</text>
+  <text x="574" y="822" text-anchor="middle" class="edge-sub">Control MQTT</text>
+
+  <rect x="640" y="704" width="110" height="132" rx="8" fill="#FFFFFF" stroke="#6366F1" stroke-width="1.4" filter="url(#shadow)"/>
+  <text x="695" y="726" text-anchor="middle" class="box-title" style="font-size:13px">microSD</text>
+  <text x="695" y="746" text-anchor="middle" class="mono">SPI 4 MHz</text>
+  <text x="695" y="766" text-anchor="middle" class="mono">GPIO4–7</text>
+  <text x="695" y="788" text-anchor="middle" class="edge-sub">Respaldo CSV</text>
+  <text x="695" y="806" text-anchor="middle" class="edge-sub">Lotes 10 líneas</text>
+  <text x="695" y="822" text-anchor="middle" class="edge-sub">FAT32 / 5 V</text>
+
+  <!-- ===================================================================== -->
+  <!-- CAPA 3: ENLACE Wi-Fi, MQTT Y SEGURIDAD (x=814..1084)                  -->
+  <!-- ===================================================================== -->
+  <rect x="814" y="112" width="270" height="744" rx="12" fill="#FFFBEB" stroke="#B45309" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <rect x="814" y="112" width="270" height="36" rx="10" fill="#B45309"/>
+  <text x="949" y="135" text-anchor="middle" class="layer-title" fill="#FFFFFF">3. RED Y SEGURIDAD MQTT</text>
+
+  <!-- Hotspot Windows -->
+  <rect x="832" y="172" width="234" height="108" rx="10" fill="#FFFFFF" stroke="#D97706" stroke-width="1.5" filter="url(#shadow)"/>
+  <text x="949" y="198" text-anchor="middle" class="box-title">Hotspot Móvil Windows</text>
+  <text x="949" y="220" text-anchor="middle" class="box-text">Wi-Fi 2,4 GHz sin aislamiento AP</text>
+  <rect x="852" y="234" width="194" height="28" rx="6" fill="#FEF3C7"/>
+  <text x="949" y="253" text-anchor="middle" class="mono">Gateway PC: 192.168.137.1</text>
+
+  <!-- Fase ANTES -->
+  <rect x="832" y="302" width="234" height="114" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.6" filter="url(#shadow)"/>
+  <rect x="832" y="302" width="234" height="26" rx="8" fill="#DC2626"/>
+  <text x="949" y="320" text-anchor="middle" class="badge">FASE ANTES (Demo Vulnerable)</text>
+  <text x="949" y="348" text-anchor="middle" class="mono">MQTT TCP :1883 (en claro)</text>
+  <text x="949" y="370" text-anchor="middle" class="box-text">Sin cifrado · Anónimo · Sin ACL</text>
+  <text x="949" y="392" text-anchor="middle" class="edge-sub" fill="#991B1B">3/3 ataques STRIDE exitosos</text>
+
+  <!-- Fase DESPUÉS -->
+  <rect x="832" y="436" width="234" height="162" rx="10" fill="#F0FDF4" stroke="#15803D" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="832" y="436" width="234" height="26" rx="8" fill="#15803D"/>
+  <text x="949" y="454" text-anchor="middle" class="badge">FASE DESPUÉS (Protegida)</text>
+  <text x="949" y="482" text-anchor="middle" class="mono">MQTTS TLS 1.2/1.3 :8883</text>
+  <text x="846" y="505" class="box-text">• CA verificada (setCACert / SAN)</text>
+  <text x="846" y="526" class="box-text">• Auth PBKDF2-SHA512</text>
+  <text x="846" y="547" class="box-text">• ACL mínimo privilegio grupo05</text>
+  <text x="846" y="568" class="box-text">• Puerto 1883 cerrado</text>
+  <text x="949" y="588" text-anchor="middle" class="edge-lbl" fill="#166534">0/3 ataques (PUBACK RC:135)</text>
+
+  <!-- Tópicos MQTT -->
+  <rect x="832" y="620" width="234" height="216" rx="10" fill="#FFFFFF" stroke="#B45309" stroke-width="1.5" filter="url(#shadow)"/>
+  <rect x="832" y="620" width="234" height="26" rx="8" fill="#FEF3C7"/>
+  <text x="949" y="638" text-anchor="middle" class="box-title" style="font-size:13px">Tópicos (grupo05/oximetro01)</text>
+  <text x="846" y="666" class="mono">→ .../telemetria</text>
+  <text x="858" y="683" class="edge-sub">JSON 1 Hz (12 variables)</text>
+  <text x="846" y="704" class="mono">→ .../ppg</text>
+  <text x="858" y="721" class="edge-sub">Onda 25 muestras/s</text>
+  <text x="846" y="742" class="mono">→ .../alerta</text>
+  <text x="858" y="759" class="edge-sub">Evento anomalía inmediato</text>
+  <text x="846" y="780" class="mono">→ .../estado  (LWT, QoS 1)</text>
+  <text x="846" y="803" class="mono">← .../buzzer/control (QoS 1)</text>
+  <text x="846" y="824" class="mono">→ .../buzzer/estado (Retain)</text>
+
+  <!-- Flechas Capa 2 <-> Capa 3 -->
+  <line x1="750" y1="585" x2="826" y2="515" stroke="#15803D" stroke-width="2.6" marker-end="url(#arrow-green)" marker-start="url(#arrow-green)"/>
+  <line x1="750" y1="620" x2="826" y2="365" stroke="#DC2626" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrow-dark)"/>
+
+  <!-- ===================================================================== -->
+  <!-- CAPA 4: STACK LOCAL EN DOCKER (x=1128..1772)                          -->
+  <!-- ===================================================================== -->
+  <rect x="1128" y="112" width="644" height="744" rx="12" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="2"/>
+  <rect x="1128" y="112" width="644" height="36" rx="10" fill="#1E3A8A"/>
+  <text x="1450" y="135" text-anchor="middle" class="layer-title" fill="#FFFFFF">4. INFRAESTRUCTURA DOCKER LOCAL (infra/docker-compose.yml)</text>
+  <text x="1450" y="168" text-anchor="middle" class="box-sub">Red interna bridge: oximetro_default · Variables secretas en infra/.env · Volúmenes persistentes</text>
+
+  <!-- Flecha Capa 3 <-> ox-mosquitto -->
+  <line x1="1066" y1="495" x2="1146" y2="295" stroke="#15803D" stroke-width="2.8" marker-end="url(#arrow-green)" marker-start="url(#arrow-green)"/>
+  <rect x="1076" y="380" width="66" height="34" rx="5" fill="#FFFFFF" stroke="#15803D" stroke-width="1.2"/>
+  <text x="1109" y="394" text-anchor="middle" class="mono">1883</text>
+  <text x="1109" y="408" text-anchor="middle" class="mono" fill="#15803D">8883</text>
+
+  <!-- ox-mosquitto -->
+  <rect x="1152" y="186" width="286" height="248" rx="10" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="1152" y="186" width="286" height="32" rx="8" fill="#DBEAFE"/>
+  <text x="1295" y="207" text-anchor="middle" class="box-title">ox-mosquitto (Broker MQTT)</text>
+  <text x="1168" y="238" class="mono">eclipse-mosquitto:2 · :1883 / :8883</text>
+  <line x1="1168" y1="250" x2="1422" y2="250" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="1168" y="272" class="box-text">• Persistencia en mosquitto_data</text>
+  <text x="1168" y="294" class="box-text">• PKI propia: ca.crt / server.crt</text>
+  <text x="1168" y="316" class="box-text">  (SAN: DNS:mosquitto + IP host)</text>
+  <text x="1168" y="338" class="box-text">• Usuarios: oximetro01, dashboard,</text>
+  <text x="1168" y="356" class="box-text">  atacante (sin permisos ACL)</text>
+  <text x="1168" y="378" class="box-text">• Límites anti-DoS (8.192 B máx.)</text>
+  <rect x="1168" y="392" width="254" height="28" rx="6" fill="#DCFCE7"/>
+  <text x="1295" y="411" text-anchor="middle" class="edge-lbl" fill="#166534">Healthcheck TCP 1883 || 8883</text>
+
+  <!-- ox-nodered -->
+  <rect x="1466" y="186" width="286" height="248" rx="10" fill="#FFFFFF" stroke="#B91C1C" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="1466" y="186" width="286" height="32" rx="8" fill="#FEE2E2"/>
+  <text x="1609" y="207" text-anchor="middle" class="box-title">ox-nodered (Puente y UI)</text>
+  <text x="1482" y="238" class="mono">node-red:4.0 · :1880 (/dashboard)</text>
+  <line x1="1482" y1="250" x2="1736" y2="250" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="1482" y="272" class="box-text">• Conexión TLS como u'dashboard'</text>
+  <text x="1482" y="294" class="box-text">  (mqtts://mosquitto:8883 + ca.crt)</text>
+  <text x="1482" y="316" class="box-text">• Validación de tipos, rangos y ts</text>
+  <text x="1482" y="338" class="box-text">• Dashboard 2.0: BPM, SQI, T°,</text>
+  <text x="1482" y="356" class="box-text">  onda PPG 25 Hz y control buzzer</text>
+  <text x="1482" y="378" class="box-text">• Gestión de errores (nodo catch)</text>
+  <rect x="1482" y="392" width="254" height="28" rx="6" fill="#FEF3C7"/>
+  <text x="1609" y="411" text-anchor="middle" class="edge-lbl" fill="#92400E">Credenciales por env vars + HTTP Date</text>
+
+  <!-- Flecha ox-mosquitto <-> ox-nodered -->
+  <line x1="1438" y1="305" x2="1464" y2="305" stroke="#15803D" stroke-width="2.6" marker-end="url(#arrow-green)" marker-start="url(#arrow-green)"/>
+
+  <!-- ox-influxdb -->
+  <rect x="1466" y="544" width="286" height="292" rx="10" fill="#FFFFFF" stroke="#6D28D9" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="1466" y="544" width="286" height="32" rx="8" fill="#EDE9FE"/>
+  <text x="1609" y="565" text-anchor="middle" class="box-title">ox-influxdb (Series Temporales)</text>
+  <text x="1482" y="596" class="mono">influxdb:2.7 · :8086 · Token Auth</text>
+  <line x1="1482" y1="608" x2="1736" y2="608" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="1482" y="630" class="box-text">• Org: usc-iot · Bucket: sensores</text>
+  <text x="1482" y="652" class="box-text">• Measurement: oximetro · Ret. 30 d</text>
+  <text x="1482" y="674" class="box-text">• 12 fields float: bpm, ibi, sdnn,</text>
+  <text x="1482" y="692" class="box-text">  temp_c, ac_mv, dc_mv, sqi, z,</text>
+  <text x="1482" y="710" class="box-text">  ewma, anomalia, dedo, rssi</text>
+  <text x="1482" y="732" class="box-text">• 4 tags: grupo, dispositivo,</text>
+  <text x="1482" y="750" class="box-text">  regla, origen (vivo / buffer)</text>
+  <text x="1482" y="772" class="box-text">• Volúmenes: influxdb_data/config</text>
+  <rect x="1482" y="792" width="254" height="28" rx="6" fill="#DCFCE7"/>
+  <text x="1609" y="811" text-anchor="middle" class="edge-lbl" fill="#166534">Healthcheck: influx ping</text>
+
+  <!-- Flecha ox-nodered -> ox-influxdb -->
+  <line x1="1609" y1="434" x2="1609" y2="538" stroke="#334155" stroke-width="2.6" marker-end="url(#arrow-dark)"/>
+  <rect x="1518" y="468" width="182" height="36" rx="5" fill="#FFFFFF" stroke="#6D28D9" stroke-width="1.2"/>
+  <text x="1609" y="483" text-anchor="middle" class="mono">HTTP :8086 (Influx v2)</text>
+  <text x="1609" y="498" text-anchor="middle" class="edge-sub">12 fields + timestamp ts</text>
+
+  <!-- ox-grafana -->
+  <rect x="1152" y="544" width="286" height="292" rx="10" fill="#FFFFFF" stroke="#C2410C" stroke-width="1.8" filter="url(#shadow)"/>
+  <rect x="1152" y="544" width="286" height="32" rx="8" fill="#FFEDD5"/>
+  <text x="1295" y="565" text-anchor="middle" class="box-title">ox-grafana (Visualización y Alertas)</text>
+  <text x="1168" y="596" class="mono">grafana-oss:11.3.0 · :3000</text>
+  <line x1="1168" y1="608" x2="1422" y2="608" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="1168" y="630" class="box-text">• Datasource Flux aprovisionado</text>
+  <text x="1168" y="648" class="box-text">  (InfluxDB-Oximetro, sin token fijo)</text>
+  <text x="1168" y="670" class="box-text">• Dashboard de 11 paneles (5 s):</text>
+  <text x="1168" y="688" class="box-text">  BPM, SQI, NORMAL/ANOMALIA,</text>
+  <text x="1168" y="706" class="box-text">  T°, RSSI, histórico min/prom/máx,</text>
+  <text x="1168" y="724" class="box-text">  alarmas por regla, vivo vs buffer</text>
+  <text x="1168" y="746" class="box-text">• Anotaciones rojas de anomalías</text>
+  <text x="1168" y="768" class="box-text">• 2 reglas de alerta aprovisionadas:</text>
+  <text x="1168" y="786" class="box-text">  clínica (&gt;0,5) y desconexión (NoData)</text>
+  <rect x="1168" y="796" width="254" height="24" rx="6" fill="#FFEDD5"/>
+  <text x="1295" y="812" text-anchor="middle" class="edge-lbl" fill="#9A3412">Consultas Flux con group(_field)</text>
+
+  <!-- Flecha ox-influxdb -> ox-grafana -->
+  <line x1="1466" y1="696" x2="1442" y2="696" stroke="#C2410C" stroke-width="2.6" marker-end="url(#arrow-dark)"/>
+  <rect x="1434" y="666" width="38" height="18" rx="4" fill="#FFFFFF" stroke="#C2410C" stroke-width="1"/>
+  <text x="1453" y="679" text-anchor="middle" class="edge-lbl" fill="#9A3412">Flux</text>
+
+  <!-- ===================================================================== -->
+  <!-- CAPA 5: BARRA INFERIOR DE ANÁLISIS, SEGURIDAD Y ALCANCE (y=878..998)  -->
+  <!-- ===================================================================== -->
+  <rect x="28" y="878" width="1744" height="120" rx="12" fill="#F8FAFC" stroke="#475569" stroke-width="1.6"/>
+  <rect x="28" y="878" width="1744" height="30" rx="8" fill="#334155"/>
+  <text x="900" y="898" text-anchor="middle" class="layer-title" fill="#FFFFFF">5. VALIDACIÓN OFFLINE, AUTOMATIZACIÓN DEL DEMO DE SEGURIDAD Y VERIFICACIÓN</text>
+
+  <!-- Tarjeta 1 -->
+  <rect x="48" y="920" width="540" height="64" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="64" y="942" class="box-title" style="font-size:13.5px">Análisis DSP y Anomalías (analisis/)</text>
+  <text x="64" y="962" class="box-text">verificar_dsp.py (45–180 lpm, err ≤ 0,53 lpm) · evaluar_anomalias.py</text>
+  <text x="64" y="978" class="edge-sub">Evalúa VP, FN, FA, Precisión, Recall y F1 desde InfluxDB (:8086) o CSV microSD</text>
+
+  <!-- Tarjeta 2 -->
+  <rect x="612" y="920" width="560" height="64" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+  <text x="628" y="942" class="box-title" style="font-size:13.5px">Automatización y Pruebas de Seguridad (infra/)</text>
+  <text x="628" y="962" class="box-text">stack.ps1 (Windows) · levantar.sh / verificar.sh / atacante.sh (Bash)</text>
+  <text x="628" y="978" class="edge-sub">Conmuta ANTES (:1883) ↔ DESPUÉS (:8883 TLS+ACL) y ejecuta los 3 ataques STRIDE</text>
+
+  <!-- Tarjeta 3 -->
+  <rect x="1196" y="920" width="556" height="64" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.2"/>
+  <text x="1212" y="942" class="box-title" style="font-size:13.5px" fill="#92400E">Alcance Metrológico y Buenas Prácticas</text>
+  <text x="1212" y="962" class="box-text" fill="#78350F">Prototipo experimental de PPG/BPM y T° periférica (no dispositivo médico certificado).</text>
+  <text x="1212" y="978" class="edge-sub" fill="#92400E">Secretos aislados en .gitignore (.env, config.h, certs.h, certs/, passwords.txt, flows_cred.json)</text>
+</svg>

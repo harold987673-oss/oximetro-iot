@@ -1,0 +1,63 @@
+# ============================================================================
+#  Nunca subas secretos a GitHub. El analisis de superficie de ataque pierde
+#  toda credibilidad si el repositorio del proyecto filtra las credenciales
+#  que el propio proyecto dice proteger: es una de las entradas del OWASP
+#  IoT Top 10 (I1, contrasenas debiles o expuestas) y el docente lo va a mirar.
+# ============================================================================
+
+# Claves privadas y PKI del broker
+broker/certs/*.key
+broker/certs/*.csr
+broker/certs/*.srl
+broker/certs/san.cnf
+broker/passwords.txt
+
+# Credenciales del dispositivo
+# Sube una copia de ejemplo (config.h.ejemplo) con los valores en blanco.
+firmware/src/config.h
+firmware/src/certs.h
+
+# Tokens y exportaciones
+*.token
+.env
+analisis/*.csv
+!analisis/eventos_ejemplo.csv
+analisis/*.png
+
+# Archivos locales de trabajo, prompts y entregables Word/PDF
+Prompt.md
+Guia Informe.md
+New Text Document.txt
+especificaciones_proyecto_iot.pdf
+*.docx
+*.tmp
+~$*
+firmware/*Destination*
+
+# PlatformIO
+firmware/.pio/
+firmware/.vscode/
+
+# Node-RED
+node-red/.node-red/
+node_modules/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# ---- Stack de infraestructura (infra/) ------------------------------------
+# Secretos reales: solo se sube .env.ejemplo
+infra/.env
+infra/mosquitto/certs/
+infra/mosquitto/config/passwords.txt
+# Estado y credenciales de Node-RED que no son codigo fuente
+infra/nodered/data/.config.*
+infra/nodered/data/.sessions.json
+infra/nodered/data/flows_cred.json
+infra/nodered/data/.flows*.backup
+infra/nodered/data/node_modules/
+infra/nodered/data/.npm/
+infra/nodered/data/lib/
+infra/nodered/data/package-lock.json

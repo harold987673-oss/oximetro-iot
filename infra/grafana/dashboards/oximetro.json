@@ -1,0 +1,840 @@
+{
+  "uid": "oximetro-iot",
+  "title": "Oximetro de pulso IoT",
+  "description": "Prototipo de oximetro de pulso -- IoT USC 2026B -- Grupo 05 (Harold Montiel y Lucyana Rios)",
+  "tags": [
+    "iot",
+    "usc",
+    "oximetro",
+    "ppg",
+    "grupo05"
+  ],
+  "timezone": "America/Bogota",
+  "editable": true,
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "5s",
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "1h"
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Frecuencia cardiaca",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-oximetro"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 5,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-oximetro"
+          },
+          "query": "from(bucket: \"sensores\")\n  |> range(start: -2m)\n  |> filter(fn: (r) => r._measurement == \"oximetro\" and r._field == \"bpm\")\n  |> filter(fn: (r) => r.grupo == \"grupo05\" and r.dispositivo == \"oximetro01\")\n  |> group(columns: [\"_field\"])\n  |> sort(columns: [\"_time\"])\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 50
+              },
+              {
+                "color": "orange",
+                "value": 100
+              },
+              {
+                "color": "red",
+                "value": 120
+              }
+            ]
+          },
+          "unit": "suffix: lpm",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "description": "lpm. Vacio cuando no hay dedo en el sensor: el firmware no publica BPM si el SQI es bajo."
+    },
+    {
+      "id": 2,
+      "title": "Calidad de senal (SQI)",
+      "type": "gauge",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-oximetro"
+      },
+      "gridPos": {
+        "x": 5,
+        "y": 0,
+        "w": 5,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-oximetro"
+          },
+          "query": "from(bucket: \"sensores\")\n  |> range(start: -2m)\n  |> filter(fn: (r) => r._measurement == \"oximetro\" and r._field == \"sqi\")\n  |> filter(fn: (r) => r.grupo == \"grupo05\" and r.dispositivo == \"oximetro01\")\n  |> group(columns: [\"_field\"])\n  |> sort(columns: [\"_time\"])\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 40
+              },
+              {
+                "color": "green",
+                "value": 70
+              }
+            ]
+          },
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "showThresholdLabels": false,
+        "showThresholdMarkers": true,
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "description": "Por debajo de 40 el dato no es confiable y el firmware levanta la regla R4."
+    },
+    {
+      "id": 3,
+      "title": "Estado del detector",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-oximetro"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 0,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-oximetro"
+          },
+          "query": "from(bucket: \"sensores\")\n  |> range(start: -2m)\n  |> filter(fn: (r) => r._measurement == \"oximetro\" and r._field == \"anomalia\")\n  |> filter(fn: (r) => r.grupo == \"grupo05\" and r.dispositivo == \"oximetro01\")\n  |> group(columns: [\"_field\"])\n  |> sort(columns: [\"_time\"])\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "range",
+              "options": {
+                "from": -1,
+                "to": 0.499,
+                "result": {
+                  "text": "NORMAL",
+                  "color": "green",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "range",
+              "options": {
+                "from": 0.5,
+                "to": 2,
+                "result": {
+                  "text": "ANOMALIA",
+                  "color": "red",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "description": "Salida del z-score robusto y la carta EWMA que corren dentro del ESP32."
+    },
+    {
+      "id": 10,
+      "title": "Temperatura perif\u00e9rica",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-oximetro"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-oximetro"
+          },
+          "refId": "A",
+          "query": "from(bucket: \"sensores\")\n  |> range(start: -2m)\n  |> filter(fn: (r) => r._measurement == \"oximetro\" and r._field == \"temp_c\")\n  |> filter(fn: (r) => r.grupo == \"grupo05\" and r.dispositivo == \"oximetro01\")\n  |> group(columns: [\"_field\"])\n  |> sort(columns: [\"_time\"])\n  |> last()"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "unit": "celsius",
+          "decimals": 1,
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 28
+              },
+              {
+                "color": "green",
+                "value": 31
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "description": "Dedo frio = vasoconstriccion = menos amplitud AC. Por debajo de 28 C espera un SQI bajo: no es un fallo del circuito."
+    },
+    {
+      "id": 4,
+      "title": "Enlace",
+      "type": "stat",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-oximetro"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 5
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-oximetro"
+          },
+          "query": "from(bucket: \"sensores\")\n  |> range(start: -2m)\n  |> filter(fn: (r) => r._measurement == \"oximetro\" and r._field == \"rssi\")\n  |> filter(fn: (r) => r.grupo == \"grupo05\" and r.dispositivo == \"oximetro01\")\n  |> group(columns: [\"_field\"])\n  |> sort(columns: [\"_time\"])\n  |> last()",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": -80
+              },
+              {
+                "color": "green",
+                "value": -67
+              }
+            ]
+          },
+          "unit": "dBm",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "textMode": "value",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "description": "RSSI del ESP32. Si el panel queda en 'No data' mas de un minuto, el equipo se desconecto y dispara alerta tecnica."
+    },
+    {
+      "id": 5,
+      "title": "Frecuencia cardiaca en tiempo real",
+      "type": "timeseries",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-oximetro"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-oximetro"
+          },
+          "query": "from(bucket: \"sensores\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"oximetro\" and r._field == \"bpm\")\n  |> filter(fn: (r) => r.grupo == \"grupo05\" and r.dispositivo == \"oximetro01\")\n  |> group(columns: [\"_field\"])\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"_field\"])\n  |> yield(name: \"bpm\")",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "pointSize": 5,
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "unit": "suffix: lpm",
+          "decimals": 0,
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 100
+              },
+              {
+                "color": "red",
+                "value": 120
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "description": "Las lineas naranja y roja son los umbrales clinicos de referencia (R1), no el metodo de deteccion."
+    },
+    {
+      "id": 6,
+      "title": "Historico: minimo, promedio y maximo",
+      "type": "timeseries",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-oximetro"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 14,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-oximetro"
+          },
+          "query": "base = from(bucket: \"sensores\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"oximetro\" and r._field == \"bpm\")\n  |> filter(fn: (r) => r.grupo == \"grupo05\" and r.dispositivo == \"oximetro01\")\n  |> group(columns: [\"_field\"])\n\nmaximo = base |> aggregateWindow(every: v.windowPeriod, fn: max,  createEmpty: false)\n              |> set(key: \"_field\", value: \"maximo\")\n              |> keep(columns: [\"_time\", \"_value\", \"_field\"])\nminimo = base |> aggregateWindow(every: v.windowPeriod, fn: min,  createEmpty: false)\n              |> set(key: \"_field\", value: \"minimo\")\n              |> keep(columns: [\"_time\", \"_value\", \"_field\"])\nmedio  = base |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n              |> set(key: \"_field\", value: \"promedio\")\n              |> keep(columns: [\"_time\", \"_value\", \"_field\"])\n\nunion(tables: [maximo, minimo, medio])",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "suffix: lpm",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "description": "Con 24 h en pantalla cada punto agrupa minutos: por eso se grafica tambien el maximo, que el promedio esconderia."
+    },
+    {
+      "id": 7,
+      "title": "Alarmas por regla",
+      "type": "barchart",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-oximetro"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 13,
+        "w": 10,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-oximetro"
+          },
+          "query": "from(bucket: \"sensores\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"oximetro\" and r._field == \"anomalia\")\n  |> filter(fn: (r) => r.grupo == \"grupo05\" and r.dispositivo == \"oximetro01\")\n  |> filter(fn: (r) => r._value > 0.5)\n  |> group(columns: [\"regla\"])\n  |> count()\n  |> group()\n  |> rename(columns: {_value: \"segundos en alarma\"})\n  |> keep(columns: [\"regla\", \"segundos en alarma\"])",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "s",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always",
+        "xTickLabelRotation": 0,
+        "stacking": "none",
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        }
+      },
+      "description": "La telemetria es de 1 Hz, asi que cada punto en anomalia equivale a un segundo. Demuestra que el detector dispara por motivos distintos y no por un solo umbral."
+    },
+    {
+      "id": 8,
+      "title": "Amplitud AC frente a calidad de senal",
+      "type": "timeseries",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-oximetro"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 14,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-oximetro"
+          },
+          "query": "from(bucket: \"sensores\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"oximetro\")\n  |> filter(fn: (r) => r.grupo == \"grupo05\" and r.dispositivo == \"oximetro01\")\n  |> filter(fn: (r) => r._field == \"ac_mv\" or r._field == \"sqi\")\n  |> group(columns: [\"_field\"])\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"_field\"])",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 8,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisPlacement": "auto",
+            "pointSize": 5
+          },
+          "unit": "mvolt",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "sqi"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "description": "Sirve para explicar en vivo por que el SQI cae cuando el dedo se mueve: la amplitud AC se desploma al mismo tiempo."
+    },
+    {
+      "id": 9,
+      "title": "Dato en vivo frente a dato recuperado del buffer",
+      "type": "timeseries",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-oximetro"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 21,
+        "w": 10,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-oximetro"
+          },
+          "query": "from(bucket: \"sensores\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"oximetro\" and r._field == \"bpm\")\n  |> filter(fn: (r) => r.grupo == \"grupo05\" and r.dispositivo == \"oximetro01\")\n  |> group(columns: [\"origen\"])\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"origen\"])",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {},
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "suffix: lpm",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "description": "Demuestra la gestion de fallos de conexion: al desconectar el WiFi y volver a conectarlo aparece la serie 'buffer' rellenando el hueco."
+    },
+    {
+      "id": 11,
+      "title": "Temperatura perif\u00e9rica frente a amplitud de la se\u00f1al",
+      "type": "timeseries",
+      "datasource": {
+        "type": "influxdb",
+        "uid": "influx-oximetro"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 7
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "influx-oximetro"
+          },
+          "refId": "A",
+          "query": "from(bucket: \"sensores\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"oximetro\")\n  |> filter(fn: (r) => r.grupo == \"grupo05\" and r.dispositivo == \"oximetro01\")\n  |> filter(fn: (r) => r._field == \"temp_c\" or r._field == \"ac_mv\")\n  |> group(columns: [\"_field\"])\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)\n  |> keep(columns: [\"_time\", \"_value\", \"_field\"])"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 6,
+            "showPoints": "never",
+            "spanNulls": true,
+            "axisPlacement": "auto",
+            "pointSize": 5
+          },
+          "unit": "mvolt",
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "temp_c"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "unit",
+                "value": "celsius"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      },
+      "description": "La correlacion entre temperatura del dedo y amplitud AC es real y medible: es la justificacion fisiologica de por que conviene calentarse las manos antes de sustentar."
+    }
+  ],
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      },
+      {
+        "datasource": {
+          "type": "influxdb",
+          "uid": "influx-oximetro"
+        },
+        "enable": true,
+        "hide": false,
+        "iconColor": "red",
+        "name": "Anomalias detectadas",
+        "target": {
+          "query": "from(bucket: \"sensores\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"oximetro\" and r._field == \"anomalia\")\n  |> filter(fn: (r) => r.grupo == \"grupo05\" and r.dispositivo == \"oximetro01\")\n  |> group(columns: [\"_field\"])\n  |> aggregateWindow(every: 10s, fn: max, createEmpty: false)\n  |> filter(fn: (r) => r._value > 0.5)"
+        }
+      }
+    ]
+  },
+  "templating": {
+    "list": []
+  }
+}
