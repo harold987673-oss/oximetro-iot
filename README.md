@@ -1,4 +1,4 @@
-# Prototipo de Oxímetro de Pulso IoT (Grupo 05)
+# Prototipo de Oxímetro de Pulso IoT
 
 Monitorización no invasiva de **frecuencia cardíaca (BPM)**, morfología de la señal fotopletismográfica (**PPG**) y **temperatura periférica** con sensor óptico reflexivo discreto **CNY70**, procesamiento digital en el borde (**ESP32-C3 SuperMini**), detección estadística de anomalías (**z-score robusto + EWMA + SQI**) y arquitectura IoT local en **Docker** con seguridad **MQTT sobre TLS 1.2 + autenticación + ACL**.
 
